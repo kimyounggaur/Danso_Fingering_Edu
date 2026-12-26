@@ -1,0 +1,42 @@
+{
+ "name": "단소(황죽) 운지 자료",
+ "version": "2026-12-26",
+ "source": "앱 「단소 운지법 배우기」에 배포된 운지표(Danso_Fingering_Edu, main f987905)",
+ "fields": { "fingering": "다섯 자리 = 1공(뒤)부터 5공까지. 1 막음, 0 엶, h 반막음(3공의 취구 쪽 절반을 엶)", "name": "계이름", "yul": "율명", "hanja": "율명의 한자(앱의 표기)", "holes": "fingering과 같은 뜻의 숫자. 반막음은 0.5", "breath": "부는 세기: 저취, 평취, 역취", "freq": "소리의 높이(Hz)", "midi": "미디 번호(가운데 도 C4 = 60)", "clip": "GLB 안의 클립 이름" },
+ "holes": [
+  { "hole": 1, "node": "Hole_1", "side": "뒤", "hand": "왼손", "finger": "엄지", "from_mouth_mm": 179.97, "diameter_mm": 6.13 },
+  { "hole": 2, "node": "Hole_2", "side": "앞", "hand": "왼손", "finger": "검지", "from_mouth_mm": 208.4, "diameter_mm": 6.13 },
+  { "hole": 3, "node": "Hole_3", "side": "앞", "hand": "왼손", "finger": "중지", "from_mouth_mm": 243.56, "diameter_mm": 6.13 },
+  { "hole": 4, "node": "Hole_4", "side": "앞", "hand": "오른손", "finger": "중지", "from_mouth_mm": 299.87, "diameter_mm": 6.13 },
+  { "hole": 5, "node": "Hole_5", "side": "앞", "hand": "오른손", "finger": "약지", "from_mouth_mm": 336.33, "diameter_mm": 6.13 }
+ ],
+ "fingerings": [
+  { "fingering": "11110", "clip": "Fing_11110", "left": "Fing_111", "right": "Fing_10", "notes": ["솔", "높은 솔"] },
+  { "fingering": "11100", "clip": "Fing_11100", "left": "Fing_111", "right": "Fing_00", "notes": ["라", "높은 라"] },
+  { "fingering": "11h00", "clip": "Fing_11h00", "left": "Fing_11h", "right": "Fing_00", "notes": ["시", "높은 시"] },
+  { "fingering": "11000", "clip": "Fing_11000", "left": "Fing_110", "right": "Fing_00", "notes": ["도", "높은 도"] },
+  { "fingering": "10000", "clip": "Fing_10000", "left": "Fing_100", "right": "Fing_00", "notes": ["레", "높은 레"] },
+  { "fingering": "00000", "clip": "Fing_00000", "left": "Fing_000", "right": "Fing_00", "notes": ["미"] },
+  { "fingering": "11111", "clip": "Fing_11111", "left": "Fing_111", "right": "Fing_11", "notes": ["파"] },
+  { "fingering": "10100", "clip": "Fing_10100", "left": "Fing_101", "right": "Fing_00", "notes": ["높은 미"] },
+  { "fingering": "01100", "clip": "Fing_01100", "left": "Fing_011", "right": "Fing_00", "notes": ["높은 파"] },
+  { "fingering": "11010", "clip": "Fing_11010", "left": "Fing_110", "right": "Fing_10", "notes": ["최고 솔"] }
+ ],
+ "notes": [
+  { "id": 1, "name": "솔", "sol": "솔", "yul": "중", "hanja": "仲", "fingering": "11110", "holes": [1, 1, 1, 1, 0], "breath": "저취", "freq": 415.3, "midi": 68, "clip": "Fing_11110" },
+  { "id": 2, "name": "라", "sol": "라", "yul": "임", "hanja": "林", "fingering": "11100", "holes": [1, 1, 1, 0, 0], "breath": "저취", "freq": 466.16, "midi": 70, "clip": "Fing_11100" },
+  { "id": 3, "name": "시", "sol": "시", "yul": "남", "hanja": "南", "fingering": "11h00", "holes": [1, 1, 0.5, 0, 0], "breath": "저취", "freq": 523.25, "midi": 72, "clip": "Fing_11h00" },
+  { "id": 4, "name": "도", "sol": "도", "yul": "무", "hanja": "無", "fingering": "11000", "holes": [1, 1, 0, 0, 0], "breath": "저취", "freq": 554.37, "midi": 73, "clip": "Fing_11000" },
+  { "id": 5, "name": "레", "sol": "레", "yul": "청황", "hanja": "潢", "fingering": "10000", "holes": [1, 0, 0, 0, 0], "breath": "저취", "freq": 622.25, "midi": 75, "clip": "Fing_10000" },
+  { "id": 6, "name": "미", "sol": "미", "yul": "청태", "hanja": "汰", "fingering": "00000", "holes": [0, 0, 0, 0, 0], "breath": "저취", "freq": 698.46, "midi": 77, "clip": "Fing_00000" },
+  { "id": 7, "name": "파", "sol": "파", "yul": "청협", "hanja": "浹", "fingering": "11111", "holes": [1, 1, 1, 1, 1], "breath": "평취", "freq": 739.99, "midi": 78, "clip": "Fing_11111" },
+  { "id": 8, "name": "높은 솔", "sol": "솔", "yul": "청중", "hanja": "沖", "fingering": "11110", "holes": [1, 1, 1, 1, 0], "breath": "역취", "freq": 830.61, "midi": 80, "clip": "Fing_11110" },
+  { "id": 9, "name": "높은 라", "sol": "라", "yul": "청임", "hanja": "淋", "fingering": "11100", "holes": [1, 1, 1, 0, 0], "breath": "역취", "freq": 932.33, "midi": 82, "clip": "Fing_11100" },
+  { "id": 10, "name": "높은 시", "sol": "시", "yul": "청남", "hanja": "湳", "fingering": "11h00", "holes": [1, 1, 0.5, 0, 0], "breath": "역취", "freq": 1046.5, "midi": 84, "clip": "Fing_11h00" },
+  { "id": 11, "name": "높은 도", "sol": "도", "yul": "청무", "hanja": "潕", "fingering": "11000", "holes": [1, 1, 0, 0, 0], "breath": "역취", "freq": 1108.73, "midi": 85, "clip": "Fing_11000" },
+  { "id": 12, "name": "높은 레", "sol": "레", "yul": "중청황", "hanja": "潢′", "fingering": "10000", "holes": [1, 0, 0, 0, 0], "breath": "역취", "freq": 1244.51, "midi": 87, "clip": "Fing_10000" },
+  { "id": 13, "name": "높은 미", "sol": "미", "yul": "중청태", "hanja": "汰′", "fingering": "10100", "holes": [1, 0, 1, 0, 0], "breath": "역취", "freq": 1396.91, "midi": 89, "clip": "Fing_10100" },
+  { "id": 14, "name": "높은 파", "sol": "파", "yul": "중청협", "hanja": "浹′", "fingering": "01100", "holes": [0, 1, 1, 0, 0], "breath": "역취", "freq": 1479.98, "midi": 90, "clip": "Fing_01100" },
+  { "id": 15, "name": "최고 솔", "sol": "솔", "yul": "중청중", "hanja": "沖′", "fingering": "11010", "holes": [1, 1, 0, 1, 0], "breath": "역취", "freq": 1661.22, "midi": 92, "clip": "Fing_11010" }
+ ]
+}
