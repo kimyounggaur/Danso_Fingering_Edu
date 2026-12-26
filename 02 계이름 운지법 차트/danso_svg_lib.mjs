@@ -10,14 +10,14 @@ const NOTES = [
   { id: 4, sol: '도', yul: '無', read: '무', holes: [1, 1, 0, 0, 0], breath: '저취', freq: 554.37 },
   { id: 5, sol: '레', yul: '潢', read: '황', holes: [1, 0, 0, 0, 0], breath: '저취', freq: 622.25 },
   { id: 6, sol: '미', yul: '汰', read: '태', holes: [0, 0, 0, 0, 0], breath: '저취', freq: 698.46 },
-  { id: 7, sol: '파', yul: '淡', read: '담', holes: [1, 1, 1, 1, 1], breath: '평취', freq: 739.99 },
-  { id: 8, sol: '솔', yul: '沖', read: '중', holes: [1, 1, 1, 1, 1], breath: '역취', freq: 830.61, hi: 1 },
+  { id: 7, sol: '파', yul: '浹', read: '협', holes: [1, 1, 1, 1, 1], breath: '평취', freq: 739.99 },
+  { id: 8, sol: '솔', yul: '沖', read: '중', holes: [1, 1, 1, 1, 0], breath: '역취', freq: 830.61, hi: 1 },
   { id: 9, sol: '라', yul: '淋', read: '임', holes: [1, 1, 1, 0, 0], breath: '역취', freq: 932.33, hi: 1 },
   { id: 10, sol: '시', yul: '湳', read: '남', holes: [1, 1, 0.5, 0, 0], breath: '역취', freq: 1046.50, hi: 1, alt: '●●○●○' },
   { id: 11, sol: '도', yul: '潕', read: '무', holes: [1, 1, 0, 0, 0], breath: '역취', freq: 1108.73, hi: 1 },
   { id: 12, sol: '레', yul: '潢′', read: '황', holes: [1, 0, 0, 0, 0], breath: '역취', freq: 1244.51, hi: 1 },
   { id: 13, sol: '미', yul: '汰′', read: '태', holes: [1, 0, 1, 0, 0], breath: '역취', freq: 1396.91, hi: 1 },
-  { id: 14, sol: '파', yul: '淡′', read: '담', holes: [0, 1, 1, 0, 0], breath: '역취', freq: 1479.98, hi: 1 },
+  { id: 14, sol: '파', yul: '浹′', read: '협', holes: [0, 1, 1, 0, 0], breath: '역취', freq: 1479.98, hi: 1 },
   { id: 15, sol: '솔', yul: '沖′', read: '중', holes: [1, 1, 0, 1, 0], breath: '역취', freq: 1661.22, hi: 2 },
 ];
 

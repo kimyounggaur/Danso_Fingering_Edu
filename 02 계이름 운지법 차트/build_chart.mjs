@@ -102,7 +102,7 @@ function header() {
 function footnotes() {
   const x = 392, y = 1082;
   let s = '';
-  s += txt(x, y, '※ ⑴ 파(淡)·높은 솔(沖)은 운지가 같고 입김 세기(평취/역취)로만 구분합니다.', 14.5, C.sub, { anchor: 'start' });
+  s += txt(x, y, '※ ⑴ 솔(仲)·높은 솔(沖)은 운지가 같고 입김 세기(저취/역취)로만 구분합니다.', 14.5, C.sub, { anchor: 'start' });
   s += txt(x, y + 24, '※ ⑵ 시(南·湳)의 3공 반막음이 어려우면 대체 운지 ●●○●○(3공 열고 4공 막기)도 쓰입니다 — 피리토끼 급수제', 14.5, C.sub, { anchor: 'start' });
   s += txt(x + 902, y, '※ ⑶ 제4공은 교본에 따라 오른손 검지로 막기도 합니다.', 14.5, C.sub, { anchor: 'start' });
   s += txt(x + 902, y + 24, '※ ⑷ 율명의 ′ 표시와 계이름 위 점(˙)은 한 옥타브 위 음입니다.', 14.5, C.sub, { anchor: 'start' });
@@ -139,7 +139,8 @@ function verify(svg) {
     if (found.get(n.id) !== want) errs.push(`#${n.id} ${n.sol}: 렌더 ${found.get(n.id)} ≠ 데이터 ${want}`);
   }
   const eq = (a, b) => NOTES[a].holes.join() === NOTES[b].holes.join();
-  if (!eq(6, 7)) errs.push('파(7)≠높은솔(8) 운지 불일치');
+  if (!eq(0, 7)) errs.push('솔(1)≠높은솔(8) 운지 불일치');
+  if (NOTES[6].holes.join() !== '1,1,1,1,1') errs.push('파(7) 모두 막음 아님');
   if (NOTES[2].holes[2] !== 0.5 || NOTES[9].holes[2] !== 0.5) errs.push('시(南/湳) 3공 반막음 아님');
   if (NOTES[12].holes.join() !== '1,0,1,0,0') errs.push('높은미 변형 운지 오류');
   if (NOTES[13].holes.join() !== '0,1,1,0,0') errs.push('높은파 변형 운지 오류');

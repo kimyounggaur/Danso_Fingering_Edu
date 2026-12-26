@@ -56,7 +56,8 @@ test("standalone app preserves all 15 SSOT notes and offline behavior", async ()
 
   assert.deepEqual(NOTES[2].holes, [1, 1, 0.5, 0, 0]);
   assert.deepEqual(NOTES[5].holes, [0, 0, 0, 0, 0]);
-  assert.deepEqual(NOTES[6].holes, NOTES[7].holes);
+  assert.deepEqual(NOTES[6].holes, [1, 1, 1, 1, 1]);
+  assert.deepEqual(NOTES[7].holes, NOTES[0].holes);
   assert.deepEqual(NOTES[12].holes, [1, 0, 1, 0, 0]);
   assert.deepEqual(NOTES[13].holes, [0, 1, 1, 0, 0]);
   assert.deepEqual(NOTES[14].holes, [1, 1, 0, 1, 0]);
@@ -80,9 +81,9 @@ test("standalone app preserves all 15 SSOT notes and offline behavior", async ()
 
 test("chart refactor keeps the three verified source artifacts byte-identical", async () => {
   const fixtures = [
-    ["../02 계이름 운지법 차트/단소_계이름_운지법_차트.svg", "F745DB1110C5EA23DA1FF9E4708047FDAF373483B71DD4D67A662B7097292739"],
-    ["../02 계이름 운지법 차트/단소_계이름_운지법_차트.html", "83062ECD06AC70D4F86B0D1188281A0BCFF2ADF5EFCF28494336EA603B883A1E"],
-    ["../02 계이름 운지법 차트/print.html", "BDD3CEA46404E3F88F6E2596A07C1C3C7A6F1962EE6B5919DDE01B049D16E829"],
+    ["../02 계이름 운지법 차트/단소_계이름_운지법_차트.svg", "33A748BDD5F029953E00149D007B940F8BFAEA7A558CFDBA05EF573ED6AFC3E0"],
+    ["../02 계이름 운지법 차트/단소_계이름_운지법_차트.html", "B46BCF609566269F2DF014DF7CD6B651CCD50E56AE80161F6DD174B778B04459"],
+    ["../02 계이름 운지법 차트/print.html", "63A8752E04AD68F9F98C5199961A904919A4E5580C9D2C717C55676079971A92"],
   ];
 
   for (const [path, expected] of fixtures) {
