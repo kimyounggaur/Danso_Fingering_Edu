@@ -554,7 +554,8 @@ function verify() {
   }
   if (NOTES[2].holes[2] !== 0.5 || NOTES[9].holes[2] !== 0.5) errors.push('시 반막음 데이터 오류');
   if (NOTES[5].holes.some((value) => value !== 0)) errors.push('미 전부 엶 데이터 오류');
-  if (NOTES[6].holes.join() !== NOTES[7].holes.join()) errors.push('파/높은 솔 동일 운지 오류');
+  if (NOTES[0].holes.join() !== NOTES[7].holes.join()) errors.push('솔/높은 솔 동일 운지 오류');
+  if (NOTES[6].holes.some((value) => value !== 1)) errors.push('파 모두 막음 데이터 오류');
   if (!html.includes(`const DANSO_SYNTH_VERSION='${DANSO_SYNTH_VERSION}'`)) errors.push('단소 합성 엔진 버전 누락');
   if (!html.includes('createPeriodicWave') || !html.includes('createConvolver')) errors.push('단소 합성 음향 그래프 누락');
   if (html.includes('\uFFFD')) errors.push('U+FFFD 문자가 포함되었습니다.');
