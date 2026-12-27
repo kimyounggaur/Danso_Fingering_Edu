@@ -1,5 +1,5 @@
 // 단소 계이름 운지법 배우기 — 오프라인 단일 HTML 생성기
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NOTES, C, FONT } from '../02 계이름 운지법 차트/danso_svg_lib.mjs';
@@ -126,6 +126,12 @@ button:focus-visible{outline:3px solid #1769aa;outline-offset:3px}
   .finger-state{gap:1px}.finger-state-name{font-size:10px}.finger-state-symbol{font-size:22px}
 }
 .stage #handPanel{height:100%;width:100%;display:block;filter:drop-shadow(0 12px 24px rgba(74,54,28,.08))}
+.hands3d{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:18px;touch-action:none}
+.hands3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;outline:none}
+.view3d-status,.view3d-note{position:absolute;left:0;right:0;z-index:1;margin:0;padding:0 14px;text-align:center;font-size:12px;line-height:1.5;color:var(--sub);pointer-events:none}
+.view3d-status{top:46%}
+.view3d-note{top:0;padding:6px 12px;background:rgba(253,251,245,.88);font-size:11px}
+.view-toggle:disabled{opacity:.45;cursor:default}
 .play-hint{margin:0;padding:0 12px 7px;color:var(--sub);font-size:11px;line-height:1.5;text-align:center}
 .deck{flex:0 0 auto;border-top:1px solid rgba(92,98,71,.18);background:rgba(253,251,245,.95);box-shadow:0 -12px 36px rgba(74,54,28,.06)}
 .info-strip{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:5px 14px;border-bottom:1px solid rgba(92,98,71,.15)}
@@ -211,7 +217,7 @@ body:not(.ready) .finger{transition:none!important}
 }
 `;
 
-const js = `
+const jsFor = (view3dBlock) => `
 const NOTES=${notesJson};
 const FING={1:'fingL1',2:'fingL2',3:'fingL3',4:'fingR4',5:'fingR5'};
 const LINE_FING={2:'left-index-mcp',3:'left-middle-mcp',4:'right-middle-mcp',5:'right-ring-mcp'};
@@ -310,6 +316,7 @@ function selectNote(note,{animate=true,updateHistory=true}={}){
   renderInfo(note);
   renderKeys();
   if(updateHistory)updateUrl(note);
+  if(typeof syncView3d==='function')syncView3d(note,false);
 }
 
 function ensureAudio(){
@@ -475,6 +482,7 @@ document.addEventListener('keyup',(event)=>{
 window.addEventListener('blur',()=>{if(activeButton)activeButton.classList.remove('pressed');activeButton=null;releaseVoice(true);});
 window.addEventListener('pagehide',()=>{if(audioEngine)audioEngine.destroy();});
 
+${view3dBlock}
 (function init(){
   const raw=Number(new URLSearchParams(location.search).get('note'));
   const noteId=Number.isInteger(raw)&&raw>=1&&raw<=15?raw:1;
@@ -486,6 +494,74 @@ window.addEventListener('pagehide',()=>{if(audioEngine)audioEngine.destroy();});
 })();
 `;
 
+// 배포 앱(public/danso-app.html)에만 3D 보기를 넣는다. 오프라인 단일 파일은 2D만 쓴다
+const IMPORT_MAP = '<script type="importmap">{"imports":{"three":"./3d/three.module.min.js","three/addons/":"./3d/addons/"}}</script>';
+const VIEW3D_BUTTON = '<button class="view-toggle" id="view3dToggle" type="button" aria-pressed="false" aria-controls="hands3d">3D 손</button>';
+const HANDS3D = '<div class="hands3d" id="hands3d" hidden><p class="view3d-status" id="view3dStatus"></p><p class="view3d-note">쥐는 자세는 강사 확인 전입니다</p></div>';
+const VIEW3D_BLOCK = `
+const view3d={loaded:null,promise:null,on:false};
+const hands3d=byId('hands3d'),view3dButton=byId('view3dToggle'),view3dStatus=byId('view3dStatus');
+function fingeringOf(note){return note.holes.map((value)=>value===0.5?'h':String(value)).join('');}
+function syncView3d(note,now){
+  if(view3d.loaded&&view3d.on){try{view3d.loaded.play(fingeringOf(note),now);}catch(_error){}}
+}
+function applyView3dUi(){
+  hands3d.hidden=!view3d.on;
+  byId('handPanel').style.display=view3d.on?'none':'';
+  view3dButton.setAttribute('aria-pressed',String(view3d.on));
+  byId('viewToggle').disabled=view3d.on;
+  byId('illustrationToggle').disabled=view3d.on;
+  if(!view3d.on&&view3d.loaded)view3d.loaded.setVisible(false);
+}
+function loadView3d(){
+  if(!view3d.promise){
+    view3dStatus.textContent='3D 손을 불러오는 중';
+    view3d.promise=import('./3d/danso-view.js').then((module)=>module.createDansoView(hands3d,{
+      onProgress:(event)=>{if(event.total)view3dStatus.textContent='3D 손을 불러오는 중 '+Math.round(event.loaded/event.total*100)+'%';}
+    }));
+  }
+  return view3d.promise;
+}
+async function showView3d(){
+  view3d.on=true;applyView3dUi();
+  try{view3d.loaded=view3d.loaded||await loadView3d();}
+  catch(_error){
+    view3d.promise=null;view3d.on=false;view3dStatus.textContent='';applyView3dUi();
+    byId('playHint').textContent='이 기기에서는 3D 손을 열 수 없어요. 2D 운지표는 그대로 볼 수 있어요.';
+    return;
+  }
+  if(!view3d.on)return;
+  view3dStatus.textContent='';
+  view3d.loaded.setVisible(true);
+  view3d.loaded.play(fingeringOf(currentNote),true);
+}
+view3dButton.addEventListener('click',()=>{
+  if(view3d.on){view3d.on=false;applyView3dUi();}
+  else showView3d();
+});
+`;
+
+const HANDS_DIR = join(ROOT, '04 3D 손');
+const THREE_DIR = join(ROOT, 'node_modules', 'three');
+const THREE_ADDONS = ['controls/OrbitControls.js', 'environments/RoomEnvironment.js', 'libs/meshopt_decoder.module.js', 'loaders/GLTFLoader.js', 'utils/BufferGeometryUtils.js'];
+
+// 3D 보기에 쓰는 파일을 public/3d로 옮긴다. three.js는 node_modules에서 가져온다
+function copy3d() {
+  if (!existsSync(THREE_DIR)) throw new Error('three.js가 없습니다. npm install을 먼저 실행하세요.');
+  const out = join(PUBLIC_DIR, '3d');
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(join(out, 'addons'), { recursive: true });
+  for (const file of ['danso-view.js', 'danso-rig.js', 'danso-skin.js', 'Danso_Hands_web.glb', 'LICENSES.txt']) {
+    copyFileSync(join(HANDS_DIR, file), join(out, file));
+  }
+  copyFileSync(join(THREE_DIR, 'build', 'three.module.min.js'), join(out, 'three.module.min.js'));
+  copyFileSync(join(THREE_DIR, 'LICENSE'), join(out, 'LICENSE-three.txt'));
+  for (const file of THREE_ADDONS) {
+    mkdirSync(dirname(join(out, 'addons', file)), { recursive: true });
+    copyFileSync(join(THREE_DIR, 'examples', 'jsm', file), join(out, 'addons', file));
+  }
+}
+
 const buttons = Array.from({ length: 8 }, (_, index) => {
   const buttonNo = index + 1;
   const note = NOTES[index];
@@ -494,7 +570,7 @@ const buttons = Array.from({ length: 8 }, (_, index) => {
   </button>`;
 }).join('');
 
-const html = `<!doctype html>
+const pageFor = (threeD) => `<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -503,6 +579,7 @@ const html = `<!doctype html>
   <meta name="description" content="숫자 버튼을 누르며 단소의 계이름, 운지법, 실제 음을 함께 익히는 모바일 학습 웹앱">
   <title>단소 운지법 배우기</title>
   <style>${css}</style>
+  ${threeD ? IMPORT_MAP : ''}
 </head>
 <body data-tone="low" data-octave="false">
   <a class="skip-link" href="#keypad">숫자 키패드로 이동</a>
@@ -513,8 +590,8 @@ const html = `<!doctype html>
     </header>
     <main class="workspace">
       <section class="stage" id="fingeringStage" aria-label="단소 운지 애니메이션 스테이지">
-        <div class="stage-toolbar"><p class="stage-label" id="stageLabel">손·지공 확대</p><div class="stage-actions"><button class="view-toggle" id="fullscreenToggle" type="button" aria-pressed="false" aria-controls="fingeringStage">전체화면</button><button class="view-toggle" id="illustrationToggle" type="button" aria-pressed="false" aria-controls="handPanel">운지 그림</button><button class="view-toggle" id="viewToggle" type="button" aria-pressed="false" aria-controls="handPanel">전체 보기</button></div></div>
-        <div class="stage-viewport"><div class="stage-art">${panelSvg}</div>${lineInfo}</div>
+        <div class="stage-toolbar"><p class="stage-label" id="stageLabel">손·지공 확대</p><div class="stage-actions"><button class="view-toggle" id="fullscreenToggle" type="button" aria-pressed="false" aria-controls="fingeringStage">전체화면</button><button class="view-toggle" id="illustrationToggle" type="button" aria-pressed="false" aria-controls="handPanel">운지 그림</button>${threeD ? VIEW3D_BUTTON : ''}<button class="view-toggle" id="viewToggle" type="button" aria-pressed="false" aria-controls="handPanel">전체 보기</button></div></div>
+        <div class="stage-viewport"><div class="stage-art">${panelSvg}${threeD ? HANDS3D : ''}</div>${lineInfo}</div>
       </section>
       <section class="deck" aria-label="음 선택과 연주 컨트롤">
         <div class="info-strip" aria-live="polite" aria-atomic="true">
@@ -541,11 +618,11 @@ const html = `<!doctype html>
       <div class="tip-card"><strong>고품질 단소 합성음</strong><br>배음, 입김, 취구 소리와 자연스러운 흔들림을 기기 안에서 실시간으로 합성합니다. 처음 재생할 때 브라우저의 소리를 허용해 주세요.</div>
     </div>
   </dialog>
-  <script>${js}</script>
+  <script>${jsFor(threeD ? VIEW3D_BLOCK : '')}</script>
 </body>
 </html>`;
 
-function verify() {
+function verify(html) {
   const errors = [];
   if (NOTES.length !== 15) errors.push(`음 데이터가 ${NOTES.length}개입니다.`);
   for (let button = 1; button <= 8; button += 1) {
@@ -563,7 +640,9 @@ function verify() {
   return errors;
 }
 
-const errors = verify();
+const html = pageFor(false);      // 오프라인 단일 파일: 3D 보기 없음
+const publicHtml = pageFor(true); // 배포 앱: 3D 보기 포함
+const errors = [...verify(html), ...verify(publicHtml)];
 if (errors.length) {
   console.error('앱 자체 검증 실패\n' + errors.map((error) => `- ${error}`).join('\n'));
   process.exit(1);
@@ -571,5 +650,6 @@ if (errors.length) {
 
 mkdirSync(PUBLIC_DIR, { recursive: true });
 writeFileSync(join(DIR, '단소_운지법_배우기.html'), html, 'utf8');
-writeFileSync(join(PUBLIC_DIR, 'danso-app.html'), html, 'utf8');
+writeFileSync(join(PUBLIC_DIR, 'danso-app.html'), publicHtml, 'utf8');
+copy3d();
 console.log('✅ 모바일 웹앱 생성 + 데이터/매핑/오프라인 자체 검증 통과');

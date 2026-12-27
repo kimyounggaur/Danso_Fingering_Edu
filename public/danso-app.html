@@ -63,6 +63,12 @@ button:focus-visible{outline:3px solid #1769aa;outline-offset:3px}
   .finger-state{gap:1px}.finger-state-name{font-size:10px}.finger-state-symbol{font-size:22px}
 }
 .stage #handPanel{height:100%;width:100%;display:block;filter:drop-shadow(0 12px 24px rgba(74,54,28,.08))}
+.hands3d{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:18px;touch-action:none}
+.hands3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;outline:none}
+.view3d-status,.view3d-note{position:absolute;left:0;right:0;z-index:1;margin:0;padding:0 14px;text-align:center;font-size:12px;line-height:1.5;color:var(--sub);pointer-events:none}
+.view3d-status{top:46%}
+.view3d-note{top:0;padding:6px 12px;background:rgba(253,251,245,.88);font-size:11px}
+.view-toggle:disabled{opacity:.45;cursor:default}
 .play-hint{margin:0;padding:0 12px 7px;color:var(--sub);font-size:11px;line-height:1.5;text-align:center}
 .deck{flex:0 0 auto;border-top:1px solid rgba(92,98,71,.18);background:rgba(253,251,245,.95);box-shadow:0 -12px 36px rgba(74,54,28,.06)}
 .info-strip{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:5px 14px;border-bottom:1px solid rgba(92,98,71,.15)}
@@ -187,6 +193,7 @@ body:not(.ready) .finger{transition:none!important}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
 </style>
+  <script type="importmap">{"imports":{"three":"./3d/three.module.min.js","three/addons/":"./3d/addons/"}}</script>
 </head>
 <body data-tone="low" data-octave="false">
   <a class="skip-link" href="#keypad">숫자 키패드로 이동</a>
@@ -197,7 +204,7 @@ body:not(.ready) .finger{transition:none!important}
     </header>
     <main class="workspace">
       <section class="stage" id="fingeringStage" aria-label="단소 운지 애니메이션 스테이지">
-        <div class="stage-toolbar"><p class="stage-label" id="stageLabel">손·지공 확대</p><div class="stage-actions"><button class="view-toggle" id="fullscreenToggle" type="button" aria-pressed="false" aria-controls="fingeringStage">전체화면</button><button class="view-toggle" id="illustrationToggle" type="button" aria-pressed="false" aria-controls="handPanel">운지 그림</button><button class="view-toggle" id="viewToggle" type="button" aria-pressed="false" aria-controls="handPanel">전체 보기</button></div></div>
+        <div class="stage-toolbar"><p class="stage-label" id="stageLabel">손·지공 확대</p><div class="stage-actions"><button class="view-toggle" id="fullscreenToggle" type="button" aria-pressed="false" aria-controls="fingeringStage">전체화면</button><button class="view-toggle" id="illustrationToggle" type="button" aria-pressed="false" aria-controls="handPanel">운지 그림</button><button class="view-toggle" id="view3dToggle" type="button" aria-pressed="false" aria-controls="hands3d">3D 손</button><button class="view-toggle" id="viewToggle" type="button" aria-pressed="false" aria-controls="handPanel">전체 보기</button></div></div>
         <div class="stage-viewport"><div class="stage-art"><svg id="handPanel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1241 1267" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="stageTitle stageDesc">
   <title id="stageTitle">단소를 잡은 양손 운지 애니메이션</title>
   <desc id="stageDesc">손가락 관절 움직임은 참고 그림이며, 선택한 음의 정확한 지공 상태는 운지표에 표시됩니다. 운지 그림 보기를 선택하면 지공과 손가락 위치를 자세히 볼 수 있습니다.</desc>
@@ -315,7 +322,7 @@ body:not(.ready) .finger{transition:none!important}
  <text x="199" y="1127" fill="#59624e" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-size="12.5" font-weight="650" text-anchor="middle">오른손 엄지는 단소 뒤를 받칩니다</text>
  </g>
   <g class="ripple-layer" aria-hidden="true"><circle id="rippleH1" class="hole-ripple" cx="92" cy="278" r="15"/><circle id="rippleH2" class="hole-ripple" cx="208" cy="448" r="15"/><circle id="rippleH3" class="hole-ripple" cx="208" cy="522" r="15"/><circle id="rippleH4" class="hole-ripple" cx="208" cy="706" r="15"/><circle id="rippleH5" class="hole-ripple" cx="208" cy="780" r="15"/></g></g>
-</svg></div><aside class="stage-info" aria-label="선택한 음의 지공 상태">
+</svg><div class="hands3d" id="hands3d" hidden><p class="view3d-status" id="view3dStatus"></p><p class="view3d-note">쥐는 자세는 강사 확인 전입니다</p></div></div><aside class="stage-info" aria-label="선택한 음의 지공 상태">
   <div class="motion-info"><h2>손가락 움직임 참고</h2><p>지공 상태는 아래 운지표를 확인하세요</p></div>
   <div class="fingering-info"><h2>선택한 음의 운지 <span>· ①은 뒷면</span></h2>
     <div class="finger-states" aria-hidden="true"><div class="finger-state"><span class="finger-state-name">① 뒤</span><span class="finger-state-symbol" id="lineStateH1">○</span></div><div class="finger-state"><span class="finger-state-name">2공</span><span class="finger-state-symbol" id="lineStateH2">○</span></div><div class="finger-state"><span class="finger-state-name">3공</span><span class="finger-state-symbol" id="lineStateH3">○</span></div><div class="finger-state"><span class="finger-state-name">4공</span><span class="finger-state-symbol" id="lineStateH4">○</span></div><div class="finger-state"><span class="finger-state-name">5공</span><span class="finger-state-symbol" id="lineStateH5">○</span></div></div>
@@ -931,6 +938,7 @@ function selectNote(note,{animate=true,updateHistory=true}={}){
   renderInfo(note);
   renderKeys();
   if(updateHistory)updateUrl(note);
+  if(typeof syncView3d==='function')syncView3d(note,false);
 }
 
 function ensureAudio(){
@@ -1095,6 +1103,48 @@ document.addEventListener('keyup',(event)=>{
 });
 window.addEventListener('blur',()=>{if(activeButton)activeButton.classList.remove('pressed');activeButton=null;releaseVoice(true);});
 window.addEventListener('pagehide',()=>{if(audioEngine)audioEngine.destroy();});
+
+
+const view3d={loaded:null,promise:null,on:false};
+const hands3d=byId('hands3d'),view3dButton=byId('view3dToggle'),view3dStatus=byId('view3dStatus');
+function fingeringOf(note){return note.holes.map((value)=>value===0.5?'h':String(value)).join('');}
+function syncView3d(note,now){
+  if(view3d.loaded&&view3d.on){try{view3d.loaded.play(fingeringOf(note),now);}catch(_error){}}
+}
+function applyView3dUi(){
+  hands3d.hidden=!view3d.on;
+  byId('handPanel').style.display=view3d.on?'none':'';
+  view3dButton.setAttribute('aria-pressed',String(view3d.on));
+  byId('viewToggle').disabled=view3d.on;
+  byId('illustrationToggle').disabled=view3d.on;
+  if(!view3d.on&&view3d.loaded)view3d.loaded.setVisible(false);
+}
+function loadView3d(){
+  if(!view3d.promise){
+    view3dStatus.textContent='3D 손을 불러오는 중';
+    view3d.promise=import('./3d/danso-view.js').then((module)=>module.createDansoView(hands3d,{
+      onProgress:(event)=>{if(event.total)view3dStatus.textContent='3D 손을 불러오는 중 '+Math.round(event.loaded/event.total*100)+'%';}
+    }));
+  }
+  return view3d.promise;
+}
+async function showView3d(){
+  view3d.on=true;applyView3dUi();
+  try{view3d.loaded=view3d.loaded||await loadView3d();}
+  catch(_error){
+    view3d.promise=null;view3d.on=false;view3dStatus.textContent='';applyView3dUi();
+    byId('playHint').textContent='이 기기에서는 3D 손을 열 수 없어요. 2D 운지표는 그대로 볼 수 있어요.';
+    return;
+  }
+  if(!view3d.on)return;
+  view3dStatus.textContent='';
+  view3d.loaded.setVisible(true);
+  view3d.loaded.play(fingeringOf(currentNote),true);
+}
+view3dButton.addEventListener('click',()=>{
+  if(view3d.on){view3d.on=false;applyView3dUi();}
+  else showView3d();
+});
 
 (function init(){
   const raw=Number(new URLSearchParams(location.search).get('note'));
