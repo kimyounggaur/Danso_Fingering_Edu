@@ -80,3 +80,10 @@ test("the public page loads three.js from its own folder; the offline page stays
   const offline = await readFile(OFFLINE_APP, "utf8");
   assert.doesNotMatch(offline, /importmap|view3dToggle|danso-view/);
 });
+
+test("the public app opens on the 3D hands; the offline page does not load them", async () => {
+  const page = await readFile(PUBLIC_APP, "utf8");
+  assert.ok(page.includes("if(typeof showView3d==='function')showView3d();"));
+  const offline = await readFile(OFFLINE_APP, "utf8");
+  assert.doesNotMatch(offline, /import\('\.\/3d\/danso-view\.js'\)/);
+});

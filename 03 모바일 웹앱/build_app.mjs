@@ -490,11 +490,11 @@ ${view3dBlock}
   else if(noteId===8){octaveOn=false;selectedButton=8;}
   else{selectedButton=noteId;}
   renderKeys();selectNote(NOTES[noteId-1],{animate:false,updateHistory:false});
-  requestAnimationFrame(()=>document.body.classList.add('ready'));
+  requestAnimationFrame(()=>document.body.classList.add('ready'));${view3dBlock ? "\n  if(typeof showView3d==='function')showView3d();" : ''}
 })();
 `;
 
-// 배포 앱(public/danso-app.html)에만 3D 보기를 넣는다. 오프라인 단일 파일은 2D만 쓴다
+// 배포 앱(public/danso-app.html)에만 3D 보기를 넣는다. 배포 앱은 열면 3D 손이 기본 화면이고, 오프라인 단일 파일은 2D만 쓴다
 const IMPORT_MAP = '<script type="importmap">{"imports":{"three":"./3d/three.module.min.js","three/addons/":"./3d/addons/"}}</script>';
 const VIEW3D_BUTTON = '<button class="view-toggle" id="view3dToggle" type="button" aria-pressed="false" aria-controls="hands3d">3D 손</button>';
 const HANDS3D = '<div class="hands3d" id="hands3d" hidden><p class="view3d-status" id="view3dStatus"></p><p class="view3d-note">쥐는 자세는 강사 확인 전입니다</p></div>';

@@ -1154,6 +1154,7 @@ view3dButton.addEventListener('click',()=>{
   else{selectedButton=noteId;}
   renderKeys();selectNote(NOTES[noteId-1],{animate:false,updateHistory:false});
   requestAnimationFrame(()=>document.body.classList.add('ready'));
+  if(typeof showView3d==='function')showView3d();
 })();
 </script>
 </body>
