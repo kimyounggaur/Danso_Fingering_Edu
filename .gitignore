@@ -41,3 +41,6 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# 3D 보기 파일은 빌드할 때 04 3D 손/과 node_modules/three에서 만든다
+/public/3d/

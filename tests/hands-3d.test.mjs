@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import { NOTES } from "../02 계이름 운지법 차트/danso_svg_lib.mjs";
 
@@ -35,4 +35,48 @@ test("3D hands carry the same 15 fingerings as the chart", async () => {
     assert.equal(hand.fingering, fingeringCode(note.holes));
     assert.ok(clips.has(hand.clip), `missing clip ${hand.clip}`);
   }
+});
+
+const PUBLIC_3D = new URL("../public/3d/", import.meta.url);
+const PUBLIC_APP = new URL("../public/danso-app.html", import.meta.url);
+const OFFLINE_APP = new URL("../03 모바일 웹앱/단소_운지법_배우기.html", import.meta.url);
+
+test("the built app ships the 3D view and its files beside the page", async () => {
+  for (const file of [
+    "danso-view.js",
+    "danso-rig.js",
+    "danso-skin.js",
+    "Danso_Hands_web.glb",
+    "LICENSES.txt",
+    "LICENSE-three.txt",
+    "three.module.min.js",
+    "addons/controls/OrbitControls.js",
+    "addons/environments/RoomEnvironment.js",
+    "addons/libs/meshopt_decoder.module.js",
+    "addons/loaders/GLTFLoader.js",
+    "addons/utils/BufferGeometryUtils.js",
+  ]) {
+    await access(new URL(file, PUBLIC_3D));
+  }
+  for (const file of ["danso-view.js", "danso-rig.js", "danso-skin.js", "Danso_Hands_web.glb"]) {
+    assert.deepEqual(
+      await readFile(new URL(file, PUBLIC_3D)),
+      await readFile(new URL(file, HANDS)),
+    );
+  }
+});
+
+test("the public page loads three.js from its own folder; the offline page stays 2D", async () => {
+  const page = await readFile(PUBLIC_APP, "utf8");
+  assert.ok(
+    page.includes(
+      '<script type="importmap">{"imports":{"three":"./3d/three.module.min.js","three/addons/":"./3d/addons/"}}</script>',
+    ),
+  );
+  assert.match(page, /id="view3dToggle"/);
+  assert.match(page, /import\('\.\/3d\/danso-view\.js'\)/);
+  assert.doesNotMatch(page, /(?:src|href)=["']https?:/i);
+
+  const offline = await readFile(OFFLINE_APP, "utf8");
+  assert.doesNotMatch(offline, /importmap|view3dToggle|danso-view/);
 });

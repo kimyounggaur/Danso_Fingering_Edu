@@ -63,6 +63,12 @@ button:focus-visible{outline:3px solid #1769aa;outline-offset:3px}
   .finger-state{gap:1px}.finger-state-name{font-size:10px}.finger-state-symbol{font-size:22px}
 }
 .stage #handPanel{height:100%;width:100%;display:block;filter:drop-shadow(0 12px 24px rgba(74,54,28,.08))}
+.hands3d{position:absolute;inset:0;z-index:2;overflow:hidden;border-radius:18px;touch-action:none}
+.hands3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;outline:none}
+.view3d-status,.view3d-note{position:absolute;left:0;right:0;z-index:1;margin:0;padding:0 14px;text-align:center;font-size:12px;line-height:1.5;color:var(--sub);pointer-events:none}
+.view3d-status{top:46%}
+.view3d-note{top:0;padding:6px 12px;background:rgba(253,251,245,.88);font-size:11px}
+.view-toggle:disabled{opacity:.45;cursor:default}
 .play-hint{margin:0;padding:0 12px 7px;color:var(--sub);font-size:11px;line-height:1.5;text-align:center}
 .deck{flex:0 0 auto;border-top:1px solid rgba(92,98,71,.18);background:rgba(253,251,245,.95);box-shadow:0 -12px 36px rgba(74,54,28,.06)}
 .info-strip{min-height:66px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:5px 14px;border-bottom:1px solid rgba(92,98,71,.15)}
@@ -187,6 +193,7 @@ body:not(.ready) .finger{transition:none!important}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
 </style>
+  
 </head>
 <body data-tone="low" data-octave="false">
   <a class="skip-link" href="#keypad">숫자 키패드로 이동</a>
@@ -931,6 +938,7 @@ function selectNote(note,{animate=true,updateHistory=true}={}){
   renderInfo(note);
   renderKeys();
   if(updateHistory)updateUrl(note);
+  if(typeof syncView3d==='function')syncView3d(note,false);
 }
 
 function ensureAudio(){
@@ -1095,6 +1103,7 @@ document.addEventListener('keyup',(event)=>{
 });
 window.addEventListener('blur',()=>{if(activeButton)activeButton.classList.remove('pressed');activeButton=null;releaseVoice(true);});
 window.addEventListener('pagehide',()=>{if(audioEngine)audioEngine.destroy();});
+
 
 (function init(){
   const raw=Number(new URLSearchParams(location.search).get('note'));
