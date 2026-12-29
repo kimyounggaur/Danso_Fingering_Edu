@@ -486,9 +486,10 @@ export function createDansoSynth(context, options) {
 
     const toneRms = level / Math.SQRT2;
     const breathSustain = toneRms * airAmount;
-    const breathBurst = breathSustain * (1 + chiff);
+    // 음이 시작할 때 입김이 한 번 세게 나갔다 가라앉는다. 빠르고 세게 올리면 고역이 튀므로 조금 천천히, 조금 약하게 올린다.
+    const breathBurst = breathSustain * (1 + chiff * 0.5);
     startSilent(breathEnvelope.gain, now);
-    breathEnvelope.gain.setTargetAtTime(breathBurst, now, 0.004);
+    breathEnvelope.gain.setTargetAtTime(breathBurst, now, 0.012);
     breathEnvelope.gain.setTargetAtTime(breathSustain, now + 0.014 + attack * 0.25, 0.03 + attack * 0.35);
 
     hissHighpass.type = 'highpass';
