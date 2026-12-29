@@ -222,10 +222,12 @@ const NOTES=${notesJson};
 const FING={1:'fingL1',2:'fingL2',3:'fingL3',4:'fingR4',5:'fingR5'};
 const LINE_FING={2:'left-index-mcp',3:'left-middle-mcp',4:'right-middle-mcp',5:'right-ring-mcp'};
 const SYMBOL={1:'●',0.5:'◐',0:'○'};
+// 소리 값의 뜻(danso_synth.mjs): attack 음이 자라는 시간(초), level 기음의 크기, air 음에 대한 입김의 비,
+// chiff 시작할 때 입김이 더 세지는 정도, brightness 배음 한 단계에 더하는 dB, vibratoRate·vibratoDepth 요성의 빠르기(Hz)와 폭(센트)
 const BREATH={
-  '저취':{desc:'여리게',waves:1,tone:'low',attack:.09,level:.18,air:.027,chiff:.072,brightness:.82,vibratoRate:5.05,vibratoDepth:5.5},
-  '평취':{desc:'보통 세기',waves:2,tone:'low',attack:.058,level:.205,air:.037,chiff:.085,brightness:.98,vibratoRate:5.2,vibratoDepth:6.8},
-  '역취':{desc:'세고 빠르게',waves:3,tone:'high',attack:.038,level:.215,air:.052,chiff:.102,brightness:1.15,vibratoRate:5.45,vibratoDepth:8.6}
+  '저취':{desc:'여리게',waves:1,tone:'low',attack:.07,level:.274,air:.062,chiff:1,brightness:0,vibratoRate:4.7,vibratoDepth:6},
+  '평취':{desc:'보통 세기',waves:2,tone:'low',attack:.055,level:.274,air:.049,chiff:1.3,brightness:0,vibratoRate:4.9,vibratoDepth:7.5},
+  '역취':{desc:'세고 빠르게',waves:3,tone:'high',attack:.036,level:.274,air:.046,chiff:1.5,brightness:0,vibratoRate:5.1,vibratoDepth:8.5}
 };
 const DANSO_SYNTH_VERSION='${DANSO_SYNTH_VERSION}';
 const STAGE_VIEWS=${JSON.stringify(STAGE_VIEWS)};
@@ -615,7 +617,7 @@ const pageFor = (threeD) => `<!doctype html>
       <h3>키보드로도 연주할 수 있어요</h3>
       <dl class="key-guide"><dt>0</dt><dd>운지 패널 전체화면 전환</dd><dt>1–8</dt><dd>계이름 선택</dd><dt>Shift + 숫자</dt><dd>누르는 동안 높은음</dd><dt>O</dt><dd>옥타브 고정 전환</dd><dt>Space</dt><dd>마지막 음 다시 듣기</dd></dl>
       <details class="reference-photo"><summary>단소 잡는 자세 참고하기</summary><div class="reference-grid">${referenceImages}</div><p>제공된 이미지는 단소를 잡는 자세를 살펴보기 위한 참고 자료입니다. 선택한 음의 운지는 애니메이션을 확인하세요.</p></details>
-      <div class="tip-card"><strong>고품질 단소 합성음</strong><br>배음, 입김, 취구 소리와 자연스러운 흔들림을 기기 안에서 실시간으로 합성합니다. 처음 재생할 때 브라우저의 소리를 허용해 주세요.</div>
+      <div class="tip-card"><strong>고품질 단소 합성음</strong><br>단소의 실제 치수로 계산한 관의 울림에 배음과 입김을 실어, 기기 안에서 실시간으로 합성합니다. 처음 재생할 때 브라우저의 소리를 허용해 주세요.</div>
     </div>
   </dialog>
   <script>${jsFor(threeD ? VIEW3D_BLOCK : '')}</script>
