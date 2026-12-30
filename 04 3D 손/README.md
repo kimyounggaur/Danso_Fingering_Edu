@@ -6,7 +6,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `Danso_Hands_web.glb` | 두 손과 황죽 단소, 동작 17개. 2.9MB, 삼각형 106,604개. meshopt 압축과 WebP 그림을 씁니다 |
+| `Danso_Hands_web.glb` | 두 손과 황죽 단소, 동작 17개. 2.8MB, 삼각형 106,604개. meshopt 압축과 WebP 그림을 씁니다 |
 | `danso-rig.js` | 계이름이나 지공으로 손가락을 움직이는 코드 |
 | `danso-skin.js` | 살결과 그림자를 다듬는 코드. 쓰지 않아도 GLB는 열립니다 |
 | `fingerings.json` | 15음의 운지, 율명, 부는 세기, 소리의 높이와 클립 이름 |

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import test from "node:test";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { NOTES } from "../02 계이름 운지법 차트/danso_svg_lib.mjs";
 
 const HANDS = new URL("../04 3D 손/", import.meta.url);
@@ -34,6 +35,48 @@ test("3D hands carry the same 15 fingerings as the chart", async () => {
     assert.equal(hand.freq, note.freq);
     assert.equal(hand.fingering, fingeringCode(note.holes));
     assert.ok(clips.has(hand.clip), `missing clip ${hand.clip}`);
+  }
+});
+
+// glTF-Transform 4.5.1 writes sparse, normalized colour deltas as zeros. The hands still
+// move, but the shadow of a covered hole then stays on the bamboo and on the lifted fingertip.
+const SHADED = {
+  Danso_Body: ["open1", "open2", "open3", "half3", "open4", "via5", "close5"],
+  L_SkinMesh: ["release1", "open1", "release2", "open2", "release3", "open3", "half3", "halfpress3"],
+  R_SkinMesh: ["release4", "open4", "via5", "close5", "press5"],
+};
+
+test("3D hands keep the shading that follows each finger", async () => {
+  await MeshoptDecoder.ready;
+  const gltf = await readGltf("Danso_Hands_web.glb");
+  const glb = await readFile(new URL("Danso_Hands_web.glb", HANDS));
+  const bin = glb.subarray(28 + glb.readUInt32LE(12));
+
+  const hasColourChange = (index) => {
+    const { bufferView, byteOffset = 0, count } = gltf.accessors[index];
+    const packed = gltf.bufferViews[bufferView]?.extensions?.EXT_meshopt_compression;
+    if (!packed) return false;
+    const { byteStride, count: rows, mode, filter } = packed;
+    const start = packed.byteOffset ?? 0;
+    const data = new Uint8Array(rows * byteStride);
+    MeshoptDecoder.decodeGltfBuffer(
+      data, rows, byteStride, bin.subarray(start, start + packed.byteLength), mode, filter,
+    );
+    for (let row = 0; row < count; row += 1) {
+      const at = byteOffset + row * byteStride;
+      if (data[at] || data[at + 1] || data[at + 2]) return true;
+    }
+    return false;
+  };
+
+  for (const [name, shapes] of Object.entries(SHADED)) {
+    const mesh = gltf.meshes.find((item) => item.name === name);
+    assert.deepEqual(mesh.extras.targetNames, shapes);
+    for (const { targets } of mesh.primitives) {
+      for (const [index, shape] of shapes.entries()) {
+        assert.ok(hasColourChange(targets[index].COLOR_0), `${name} ${shape} has no shading change`);
+      }
+    }
   }
 });
 
